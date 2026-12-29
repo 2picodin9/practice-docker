@@ -6,6 +6,10 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  security-events: write
+
 # Declare the job for build and scan Docker images
 jobs:
   build-and-scan:
@@ -22,7 +26,7 @@ jobs:
       - name: Build and push Docker images
         uses: docker/build-push-action@v7.4.0
         with:
-          build-contexts: .
+          context: .
           file: optimized.Dockerfile
           load: true
           tags: practice-docker:${{ github.sha }}
@@ -35,7 +39,7 @@ jobs:
           output: 'trivy-results.sarif'
 
       - name: Upload Trivy result to Github Security
-        if: always()
+        if: always() && hashFiles('trivy-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: 'trivy-results.sarif'
