@@ -1,6 +1,7 @@
 const express = require('express');
 const app = express();
 const db = require('./persistence');
+const healthCheck = require('./routes/healthCheck');
 const getGreeting = require('./routes/getGreeting');
 const getItems = require('./routes/getItems');
 const addItem = require('./routes/addItem');
@@ -10,6 +11,7 @@ const deleteItem = require('./routes/deleteItem');
 app.use(express.json());
 app.use(express.static(__dirname + '/static'));
 
+app.get('/health', healthCheck);
 app.get('/api/greeting', getGreeting);
 app.get('/api/items', getItems);
 app.post('/api/items', addItem);
