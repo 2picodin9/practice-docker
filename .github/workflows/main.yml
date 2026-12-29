@@ -1,0 +1,41 @@
+name: Docker security scan (Trivy)
+
+# Workflow trigger
+on:
+  push:
+    branches:
+      - main
+
+# Declare the job for build and scan Docker images
+jobs:
+  build-and-scan:
+    name: Build and scan Docker image from repository
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Git Repository
+        uses: actions/checkout@v6.1.0
+
+      - name: Docker Setup Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Build and push Docker images
+        uses: docker/build-push-action@v7.4.0
+        with:
+          build-contexts: ./
+          file: optimized.Dockerfile
+          load: true
+          tags: practice-docker:${{ github.sha }}
+
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: "practice-docker:${{ github.sha }}"
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: Upload Trivy result to Github Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: 'trivy-results.sarif'
